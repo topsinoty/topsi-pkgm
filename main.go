@@ -3,12 +3,12 @@ package main
 import (
 	_ "embed"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/pkgm/adapters"
-	"topsinoty.com/modules/pkgm/core"
-	"topsinoty.com/os/share/contracts/call/loader"
-	"topsinoty.com/os/share/contracts/provide/catalog"
-	"topsinoty.com/os/share/contracts/provide/program"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-pkgm/adapters"
+	"github.com/topsinoty/topsi-pkgm/bindings/catalog"
+	"github.com/topsinoty/topsi-pkgm/bindings/loader"
+	"github.com/topsinoty/topsi-pkgm/bindings/program"
+	"github.com/topsinoty/topsi-pkgm/core"
 )
 
 //go:embed rules.toml

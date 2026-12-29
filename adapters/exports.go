@@ -3,10 +3,10 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/pkgm/core"
-	provided "topsinoty.com/os/share/contracts/provide/packages"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	provided "github.com/topsinoty/topsi-pkgm/bindings/packages"
+	"github.com/topsinoty/topsi-pkgm/core"
 )
 
 type (

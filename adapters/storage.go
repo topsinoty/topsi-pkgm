@@ -5,10 +5,10 @@ import (
 
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/os/share/contracts/call/storage"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-pkgm/bindings/storage"
 )
 
 const packagePrefix = "package/"

@@ -3,8 +3,8 @@ package core_test
 import (
 	"testing"
 
-	"topsinoty.com/lib/go/test"
-	"topsinoty.com/lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/test"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 func Test_s03_v02_a_module_that_is_not_installed_is_missing(t *testing.T) {

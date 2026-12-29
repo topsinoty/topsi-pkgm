@@ -6,9 +6,9 @@ import (
 
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/os/share/contracts/call/loader"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-pkgm/bindings/loader"
 )
 
 type releasesOutcome = cm.Result[types.Contracts, types.Contracts, types.Error]

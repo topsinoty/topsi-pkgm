@@ -3,11 +3,11 @@ package main
 import (
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/pkgm/core"
-	"topsinoty.com/os/share/contracts/call/files"
-	"topsinoty.com/os/share/contracts/provide/program"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-pkgm/bindings/files"
+	"github.com/topsinoty/topsi-pkgm/bindings/program"
+	"github.com/topsinoty/topsi-pkgm/core"
 )
 
 type command struct {

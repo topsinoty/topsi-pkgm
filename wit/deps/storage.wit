@@ -1,0 +1,18 @@
+package os:storage@0.5.0;
+
+/// The durable storage facility. The platform provides it, and policy names the roles that may use it.
+interface storage {
+    use os:types/types@0.5.0.{error, id, ids};
+    /// Durably remove a key with its bytes. A key that holds nothing changes nothing.
+    /// Idempotent.
+    delete: func(key: id) -> result<_, error>;
+    /// Return the bytes last put under a key, or nothing if none were.
+    /// Read-only.
+    get: func(key: id) -> result<option<list<u8>>, error>;
+    /// Return every key that starts with the prefix, in order.
+    /// Read-only.
+    %list: func(prefix: id) -> result<ids, error>;
+    /// Durably replace the bytes under a key. A reload observes all of them or the previous bytes.
+    /// Idempotent.
+    put: func(data: list<u8>, key: id) -> result<_, error>;
+}

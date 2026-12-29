@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"topsinoty.com/lib/go/test"
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/modules/pkgm/core"
+	"github.com/topsinoty/topsi-lib/go/test"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-pkgm/core"
 )
 
 type system struct {

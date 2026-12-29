@@ -1,0 +1,21 @@
+package os:packages@0.5.0;
+
+/// Optional package manager implemented as an ordinary module. Every operation is refused with DENIED for a caller that policy does not allow.
+interface packages {
+    use os:types/types@0.5.0.{error, instance-id, manifest, module-id};
+    /// Read an installed manifest. Refused with MISSING for a module that is not installed and INVALID when its retained bytes are damaged.
+    /// Read-only.
+    describe: func(module: module-id) -> result<manifest, error>;
+    /// Retain a verified complete artifact without execution. Refused as Loader.Inspect is.
+    /// Idempotent.
+    install: func(artifact: list<u8>) -> result<module-id, error>;
+    /// Return installed IDs in lexical order.
+    /// Read-only.
+    list-installed: func() -> result<module-ids, error>;
+    type module-ids = list<module-id>;
+    /// Release the inactive installation and unreferenced contents. Refused with MISSING for a module that is not installed and BUSY while an instance of it is active.
+    remove: func(module: module-id) -> result<_, error>;
+    /// Stage from retained bytes and request activation. Refused with MISSING for a module that is not installed, INVALID when its retained bytes are damaged, and as Loader.Load and Loader.Activate are.
+    /// Idempotent.
+    start: func(module: module-id) -> result<instance-id, error>;
+}

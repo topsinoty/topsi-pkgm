@@ -1,0 +1,12 @@
+package os:catalog@0.5.0;
+
+/// Read-only contract distribution through an ordinary service.
+interface catalog {
+    use os:types/types@0.5.0.{contract, contracts, error};
+    /// Return the exact bytes matching the trusted pin. Refused with MISSING for a contract the loader does not trust.
+    /// Read-only.
+    get: func(contract: contract) -> result<list<u8>, error>;
+    /// List visible releases independently of running providers.
+    /// Read-only.
+    %list: func() -> result<contracts, error>;
+}
