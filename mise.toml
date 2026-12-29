@@ -8,7 +8,7 @@ wasm-tools = '1.264.0'
 
 [vars]
 policy = 'https://github.com/topsinoty/topsi-libauthpol/releases/download/v0.1.0/module.tar.gz'
-policy_sha256 = 'ff570d4efd46b6a4c86562e06d1c201f9d1ceca6832ecc5ceb8282ab6489399d'
+policy_sha256 = '19e6516654eb4a14fef0e4f11fa0c5cc28531f74d23c1f603c537c51269018c7'
 
 [tasks.policy]
 description = 'Fetch the policy library this module carries'
