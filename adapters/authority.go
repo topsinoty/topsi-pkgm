@@ -11,6 +11,12 @@ import (
 	"github.com/topsinoty/topsi-pkgm/bindings/process"
 )
 
+type Visitor struct{}
+
+func (Visitor) Authorize(string) error {
+	return nil
+}
+
 type Authority struct {
 	rules types.Rules
 }

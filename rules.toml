@@ -1,4 +1,5 @@
 allow = [
+  { role = 'os.program#Program', target = 'os.packages#Packages', action = 'Allow' },
   { role = 'os.program#Program', target = 'os.packages#Packages', action = 'Describe' },
   { role = 'os.program#Program', target = 'os.packages#Packages', action = 'Install' },
   { role = 'os.program#Program', target = 'os.packages#Packages', action = 'ListInstalled' },

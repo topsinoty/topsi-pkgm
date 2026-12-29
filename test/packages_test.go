@@ -18,13 +18,19 @@ func Test_s02_s03_each_operation_takes_its_steps_in_order(t *testing.T) {
 	}{
 		{
 			func() { _, _ = packages.Install([]byte("app bytes")) },
-			[]string{"Authorize Install", "Inspect", "Retain"},
+			[]string{"Authorize Install", "Inspect", "Installed", "Retain"},
 		},
-		{func() { _, _ = packages.VerifyAndRetain([]byte("other bytes")) }, []string{"Inspect", "Retain"}},
+		{func() { _, _ = packages.Install([]byte("other bytes")) }, []string{"Authorize Install", "Inspect", "Installed", "Retain"}},
+		{
+			func() { _, _ = packages.Install([]byte("newer bytes")) },
+			[]string{"Authorize Install", "Inspect", "Installed", "Unstage", "Retain", "Disallow", "Release"},
+		},
+		{func() { _ = packages.Allow("newer") }, []string{"Authorize Allow", "Installed", "Artifact", "Stage", "Allow", "Approve"}},
+		{func() { _, _, _ = packages.Resume("") }, []string{"Installed", "Allowed", "Installed", "Artifact", "Stage", "Approve"}},
 		{func() { _, _ = packages.ListInstalled() }, []string{"Authorize ListInstalled", "Installed"}},
-		{func() { _, _ = packages.Describe("app") }, []string{"Authorize Describe", "Artifact", "Inspect"}},
-		{func() { _, _ = packages.Start("app") }, []string{"Authorize Start", "Artifact", "Stage", "Activate"}},
-		{func() { _ = packages.Remove("other") }, []string{"Authorize Remove", "Artifact", "Unstage", "Release"}},
+		{func() { _, _ = packages.Describe("newer") }, []string{"Authorize Describe", "Installed", "Artifact", "Inspect"}},
+		{func() { _, _ = packages.Start("newer") }, []string{"Authorize Start", "Installed", "Artifact", "Stage", "Activate"}},
+		{func() { _ = packages.Remove("other") }, []string{"Authorize Remove", "Installed", "Unstage", "Disallow", "Release"}},
 	} {
 		if steps := system.stepsOf(asked.operation); !slices.Equal(steps, asked.steps) {
 			t.Errorf("got %v, want %v", steps, asked.steps)
@@ -37,6 +43,7 @@ func Test_s04_a_denied_operation_reaches_neither_storage_nor_the_loader(t *testi
 
 	for operation, call := range map[string]func() error{
 		"Install":       func() error { _, err := packages.Install([]byte("app bytes")); return err },
+		"Allow":         func() error { return packages.Allow("app") },
 		"ListInstalled": func() error { _, err := packages.ListInstalled(); return err },
 		"Describe":      func() error { _, err := packages.Describe("app"); return err },
 		"Start":         func() error { _, err := packages.Start("app"); return err },

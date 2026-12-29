@@ -22,11 +22,13 @@ func Test_v02_every_refusal_of_storage_or_the_loader_reaches_the_caller(t *testi
 		operation string
 		steps     []string
 	}{
-		{"Install", []string{"Inspect", "Retain"}},
+		{"Install", []string{"Inspect", "Installed", "Retain"}},
+		{"Allow", []string{"Installed", "Artifact", "Stage", "Allow", "Approve"}},
+		{"Resume", []string{"Installed", "Allowed"}},
 		{"ListInstalled", []string{"Installed"}},
-		{"Describe", []string{"Artifact", "Inspect"}},
-		{"Start", []string{"Artifact", "Stage", "Activate"}},
-		{"Remove", []string{"Artifact", "Unstage", "Release"}},
+		{"Describe", []string{"Installed", "Artifact", "Inspect"}},
+		{"Start", []string{"Installed", "Artifact", "Stage", "Activate"}},
+		{"Remove", []string{"Installed", "Unstage", "Disallow", "Release"}},
 	} {
 		for _, step := range asked.steps {
 			packages, system := opened()
@@ -38,6 +40,12 @@ func Test_v02_every_refusal_of_storage_or_the_loader_reaches_the_caller(t *testi
 			switch asked.operation {
 			case "Install":
 				_, err = packages.Install([]byte("other bytes"))
+
+			case "Allow":
+				err = packages.Allow("app")
+
+			case "Resume":
+				_, _, err = packages.Resume("")
 
 			case "ListInstalled":
 				_, err = packages.ListInstalled()

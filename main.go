@@ -15,15 +15,12 @@ import (
 var rules []byte
 
 func init() {
-	authority := adapters.NewAuthority(rules)
-	packages := core.New(adapters.Storage{}, adapters.Loader{}, authority)
-
-	adapters.ExportPackages(packages)
+	adapters.ExportPackages(core.New(adapters.Storage{}, adapters.Loader{}, adapters.NewAuthority(rules)))
 
 	catalog.Exports.List = wire.Serve0(listReleases)
 	catalog.Exports.Get = wire.Serve1(loader.GetRelease)
 
-	program.Exports.Run = wire.Serve2(command{packages: packages}.run)
+	program.Exports.Run = wire.Serve2(command{packages: core.New(adapters.Storage{}, adapters.Loader{}, adapters.Visitor{})}.run)
 }
 
 func main() {}

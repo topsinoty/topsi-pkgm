@@ -12,6 +12,8 @@ import (
 
 type system struct {
 	installed map[string][]byte
+	allowed   map[string]bool
+	approved  map[string]bool
 	manifests map[string]core.Verified[string]
 	active    map[string]bool
 	staged    map[string]bool
@@ -30,16 +32,54 @@ func (system *system) Authorize(operation string) error {
 	return system.take("Authorize " + operation)
 }
 
-func (system *system) Installed() ([]string, error) {
-	return slices.Sorted(maps.Keys(system.installed)), system.take("Installed")
+func (system *system) Installed() ([]core.Package, error) {
+	var found []core.Package
+
+	for module := range system.installed {
+		found = append(found, core.Package{Name: system.named(module), Module: module})
+	}
+
+	return found, system.take("Installed")
 }
 
-func (system *system) Artifact(module string) ([]byte, error) {
+func (system *system) named(module string) string {
+	for _, verified := range system.manifests {
+		if verified.Module == module {
+			return verified.Name
+		}
+	}
+
+	return module
+}
+
+func (system *system) Allowed() ([]string, error) {
+	return slices.Sorted(maps.Keys(system.allowed)), system.take("Allowed")
+}
+
+func (system *system) Allow(module string) error {
+	system.allowed[module] = true
+
+	return system.take("Allow")
+}
+
+func (system *system) Disallow(module string) error {
+	delete(system.allowed, module)
+
+	return system.take("Disallow")
+}
+
+func (system *system) Approve(module string) error {
+	system.approved[module] = true
+
+	return system.take("Approve")
+}
+
+func (system *system) Artifact(installed core.Package) ([]byte, error) {
 	if err := system.take("Artifact"); err != nil {
 		return nil, err
 	}
 
-	artifact, retained := system.installed[module]
+	artifact, retained := system.installed[installed.Module]
 
 	if !retained {
 		return nil, values.Missing
@@ -48,21 +88,21 @@ func (system *system) Artifact(module string) ([]byte, error) {
 	return artifact, nil
 }
 
-func (system *system) Retain(module string, artifact []byte) error {
+func (system *system) Retain(installed core.Package, artifact []byte) error {
 	err := system.take("Retain")
 
 	if err == nil || system.lands {
-		system.installed[module] = artifact
+		system.installed[installed.Module] = artifact
 	}
 
 	return err
 }
 
-func (system *system) Release(module string) error {
+func (system *system) Release(installed core.Package) error {
 	err := system.take("Release")
 
 	if err == nil || system.lands {
-		delete(system.installed, module)
+		delete(system.installed, installed.Module)
 	}
 
 	return err
@@ -138,12 +178,15 @@ func opened() (*core.Packages[string], *system) {
 	system := &system{
 		installed: map[string][]byte{},
 		manifests: map[string]core.Verified[string]{
-			"app bytes":   {Module: "app", Manifest: "app manifest"},
-			"other bytes": {Module: "other", Manifest: "other manifest"},
+			"app bytes":   {Package: core.Package{Name: "app", Module: "app"}, Manifest: "app manifest"},
+			"newer bytes": {Package: core.Package{Name: "app", Module: "newer"}, Manifest: "newer manifest"},
+			"other bytes": {Package: core.Package{Name: "other", Module: "other"}, Manifest: "other manifest"},
 		},
-		active:  map[string]bool{},
-		staged:  map[string]bool{},
-		refused: map[string]error{},
+		allowed:  map[string]bool{},
+		approved: map[string]bool{},
+		active:   map[string]bool{},
+		staged:   map[string]bool{},
+		refused:  map[string]error{},
 	}
 
 	return core.New(system, system, system), system
@@ -152,19 +195,25 @@ func opened() (*core.Packages[string], *system) {
 func install(t *testing.T, packages *core.Packages[string], artifact, want string) {
 	t.Helper()
 
-	module, err := packages.Install([]byte(artifact))
+	installed, err := packages.Install([]byte(artifact))
 	test.Expect(t, err, "ok")
 
-	if module != want {
-		t.Fatalf("got %s, want %s", module, want)
+	if installed.Module != want {
+		t.Fatalf("got %s, want %s", installed.Module, want)
 	}
 }
 
 func lists(t *testing.T, packages *core.Packages[string], want ...string) {
 	t.Helper()
 
-	modules, err := packages.ListInstalled()
+	installed, err := packages.ListInstalled()
 	test.Expect(t, err, "ok")
+
+	var modules []string
+
+	for _, found := range installed {
+		modules = append(modules, found.Module)
+	}
 
 	if !slices.Equal(modules, want) {
 		t.Fatalf("got %v, want %v", modules, want)

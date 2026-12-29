@@ -3,6 +3,7 @@
 package packages
 
 import (
+	"github.com/topsinoty/topsi-lib/go/types"
 	"go.bytecodealliance.org/cm"
 	"unsafe"
 )
@@ -11,4 +12,17 @@ import (
 type ManifestShape struct {
 	_     cm.HostLayout
 	shape [unsafe.Sizeof(Manifest{})]byte
+}
+
+// ResumeOutputShape is used for storage in variant or result types.
+type ResumeOutputShape struct {
+	_     cm.HostLayout
+	shape [unsafe.Sizeof(ResumeOutput{})]byte
+}
+
+func lift_OptionID(f0 uint32, f1 *uint8, f2 uint32) (v cm.Option[ID]) {
+	if f0 == 0 {
+		return
+	}
+	return (cm.Option[ID])(cm.Some[ID](cm.LiftString[types.ID]((*uint8)(f1), (uint32)(f2))))
 }

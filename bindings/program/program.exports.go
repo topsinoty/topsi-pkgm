@@ -6,15 +6,16 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:program/program@0.5.0".
+// Exports represents the caller-defined exports from "os:program/program@0.6.0".
 var Exports struct {
 	// Run represents the caller-defined, exported function "run".
 	//
-	// Run one command of the program with this manifest name and return its exit code:
-	// 0 when it did what was asked, 2 when its arguments are wrong, and otherwise another
-	// code, 1 unless the program documents more. Refused with MISSING when no staged
-	// program has the name and CONFLICT when several do.
+	// Run one command of the program with this manifest name and return its exit code
+	// with the text it has for whoever ran it, which may be empty. The code is 0 when
+	// it did what was asked, 2 when its arguments are wrong, and otherwise another code,
+	// 1 unless the program documents more. Refused with MISSING when no staged program
+	// has the name and CONFLICT when several do.
 	//
-	//	run: func(arguments: arguments, program: id) -> result<s32, error>
-	Run func(arguments Arguments, program ID) (result cm.Result[int32, int32, Error])
+	//	run: func(arguments: arguments, program: id) -> result<run-output, error>
+	Run func(arguments Arguments, program ID) (result cm.Result[RunOutputShape, RunOutput, Error])
 }

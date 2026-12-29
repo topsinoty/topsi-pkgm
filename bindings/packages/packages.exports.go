@@ -6,8 +6,18 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:packages/packages@0.5.0".
+// Exports represents the caller-defined exports from "os:packages/packages@0.6.0".
 var Exports struct {
+	// Allow represents the caller-defined, exported function "allow".
+	//
+	// Remember that the visitor approves what an installed module needs, and make it
+	// ready to run. Refused with MISSING for a module that is not installed, INVALID
+	// when its retained bytes are damaged, and as Loader.Load is.
+	// Idempotent.
+	//
+	//	allow: func(module: module-id) -> result<_, error>
+	Allow func(module ModuleID) (result cm.Result[Error, struct{}, Error])
+
 	// Describe represents the caller-defined, exported function "describe".
 	//
 	// Read an installed manifest. Refused with MISSING for a module that is not installed
@@ -19,8 +29,9 @@ var Exports struct {
 
 	// Install represents the caller-defined, exported function "install".
 	//
-	// Retain a verified complete artifact without execution. Refused as Loader.Inspect
-	// is.
+	// Retain a verified complete artifact without execution. It takes the place of an
+	// installed module with the same manifest name, which must be allowed again. Refused
+	// with BUSY while the module it would replace runs, and as Loader.Inspect is.
 	// Idempotent.
 	//
 	//	install: func(artifact: list<u8>) -> result<module-id, error>
@@ -41,6 +52,18 @@ var Exports struct {
 	//
 	//	remove: func(module: module-id) -> result<_, error>
 	Remove func(module ModuleID) (result cm.Result[Error, struct{}, Error])
+
+	// Resume represents the caller-defined, exported function "resume".
+	//
+	// Make the first allowed module whose name follows the given one ready to run again
+	// in this epoch, and return its name, or nothing after the last. The reason says
+	// why it could not be made ready, and the outcome that this was interrupted. It approves
+	// nothing the visitor has not, so any linked caller may use it. Boot calls it until
+	// nothing is returned.
+	// Idempotent.
+	//
+	//	resume: func(after: option<id>) -> result<resume-output, error>
+	Resume func(after cm.Option[ID]) (result cm.Result[ResumeOutputShape, ResumeOutput, Error])
 
 	// Start represents the caller-defined, exported function "start".
 	//
