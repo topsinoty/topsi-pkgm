@@ -1,147 +1,175 @@
 package core
 
 import (
-	"cmp"
 	"errors"
 	"slices"
+	"strings"
 
 	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 type Packages[Manifest any] struct {
 	storage   Storage
-	loader    Loader[Manifest]
+	source    Source
+	reader    Reader[Manifest]
+	kernel    Kernel[Manifest]
 	authority Authority
 }
 
 func New[Manifest any](
 	storage Storage,
-	loader Loader[Manifest],
+	source Source,
+	reader Reader[Manifest],
+	kernel Kernel[Manifest],
 	authority Authority,
 ) *Packages[Manifest] {
 	return &Packages[Manifest]{
 		storage:   storage,
-		loader:    loader,
+		source:    source,
+		reader:    reader,
+		kernel:    kernel,
 		authority: authority,
 	}
 }
 
-func (packages *Packages[Manifest]) Install(artifact []byte) (Verified[Manifest], error) {
+func (packages *Packages[Manifest]) Install(address string) (string, error) {
 	if err := packages.authority.Authorize("Install"); err != nil {
-		return Verified[Manifest]{}, err
-	}
-
-	verified, err := packages.loader.Inspect(artifact)
-
-	if err != nil {
-		return verified, err
+		return "", err
 	}
 
 	installed, err := packages.storage.Installed()
 
 	if err != nil {
-		return verified, err
+		return "", err
+	}
+
+	if name, known := installedFrom(installed, address); known {
+		return name, nil
+	}
+
+	artifact, err := packages.fetch(address)
+
+	if err != nil {
+		return "", err
+	}
+
+	verified, err := packages.reader.Inspect(artifact)
+
+	if err != nil {
+		return "", err
+	}
+
+	if strings.Contains(verified.Name, "/") {
+		return "", values.Invalid
 	}
 
 	replaced := slices.DeleteFunc(installed, func(found Package) bool {
-		return found.Name != verified.Name || found == verified.Package
+		return found.Name != verified.Name || found.Address == address
 	})
 
+	allowed, err := packages.withdraw(verified.Name, replaced)
+
+	if err != nil {
+		return "", err
+	}
+
+	if err := packages.storage.Retain(Package{Name: verified.Name, Address: address}, artifact); err != nil {
+		return "", errors.Join(err, packages.restore(verified.Name, allowed, err))
+	}
+
 	for _, older := range replaced {
-		if err := packages.unstage(older.Module); err != nil {
-			return verified, err
+		if err := packages.storage.Release(older); err != nil {
+			return "", err
 		}
 	}
 
-	if err := packages.storage.Retain(verified.Package, artifact); err != nil {
-		return verified, errors.Join(err, packages.readyAgain(replaced))
-	}
-
-	for _, older := range replaced {
-		if err := packages.release(older); err != nil {
-			return verified, err
-		}
-	}
-
-	return verified, nil
+	return verified.Name, nil
 }
 
-func (packages *Packages[Manifest]) ListInstalled() ([]Package, error) {
+func (packages *Packages[Manifest]) ListInstalled() ([]string, error) {
 	if err := packages.authority.Authorize("ListInstalled"); err != nil {
 		return nil, err
 	}
 
 	installed, err := packages.storage.Installed()
 
-	slices.SortFunc(installed, func(left, right Package) int { return cmp.Compare(left.Module, right.Module) })
-
-	return installed, err
+	return slices.Sorted(slices.Values(eachName(installed))), err
 }
 
-func (packages *Packages[Manifest]) Describe(module string) (Manifest, error) {
-	var none Manifest
-
+func (packages *Packages[Manifest]) Describe(name string) (Manifest, error) {
 	if err := packages.authority.Authorize("Describe"); err != nil {
+		var none Manifest
+
 		return none, err
 	}
 
-	artifact, err := packages.artifact(module)
+	verified, err := packages.load(name)
 
-	if err != nil {
-		return none, err
-	}
-
-	verified, err := packages.loader.Inspect(artifact)
-
-	if err != nil {
-		return none, err
-	}
-
-	if verified.Module != module {
-		return none, values.Invalid
-	}
-
-	return verified.Manifest, nil
+	return verified.Manifest, err
 }
 
-func (packages *Packages[Manifest]) Start(module string) (string, error) {
-	if err := packages.authority.Authorize("Start"); err != nil {
-		return "", err
-	}
-
-	if err := packages.stage(module); err != nil {
-		return "", err
-	}
-
-	return packages.loader.Activate(module)
-}
-
-func (packages *Packages[Manifest]) Remove(module string) error {
+func (packages *Packages[Manifest]) Remove(name string) error {
 	if err := packages.authority.Authorize("Remove"); err != nil {
 		return err
 	}
 
-	installed, err := packages.record(module)
+	installed, err := packages.record(name)
 
 	if err != nil {
 		return err
 	}
 
-	if err := packages.unstage(module); err != nil {
+	if err := packages.unstage(name); err != nil {
 		return err
 	}
 
-	return packages.release(installed)
+	if err := packages.storage.Disallow(name); err != nil {
+		return err
+	}
+
+	return packages.storage.Release(installed)
 }
 
-func (packages *Packages[Manifest]) record(module string) (Package, error) {
+func (packages *Packages[Manifest]) fetch(address string) ([]byte, error) {
+	if strings.HasPrefix(address, "/") {
+		return packages.source.Read(address)
+	}
+
+	return packages.source.Download(address)
+}
+
+func installedFrom(installed []Package, address string) (string, bool) {
+	at := slices.IndexFunc(installed, func(found Package) bool { return found.Address == address })
+
+	if at < 0 {
+		return "", false
+	}
+
+	name := installed[at].Name
+
+	return name, !slices.ContainsFunc(installed, func(found Package) bool {
+		return found.Name == name && found.Address != address
+	})
+}
+
+func eachName(installed []Package) []string {
+	names := make([]string, 0, len(installed))
+
+	for _, found := range installed {
+		names = append(names, found.Name)
+	}
+
+	return names
+}
+
+func (packages *Packages[Manifest]) record(name string) (Package, error) {
 	installed, err := packages.storage.Installed()
 
 	if err != nil {
 		return Package{}, err
 	}
 
-	at := slices.IndexFunc(installed, func(found Package) bool { return found.Module == module })
+	at := slices.IndexFunc(installed, func(found Package) bool { return found.Name == name })
 
 	if at < 0 {
 		return Package{}, values.Missing
@@ -150,46 +178,34 @@ func (packages *Packages[Manifest]) record(module string) (Package, error) {
 	return installed[at], nil
 }
 
-func (packages *Packages[Manifest]) artifact(module string) ([]byte, error) {
-	installed, err := packages.record(module)
+func (packages *Packages[Manifest]) load(name string) (Verified[Manifest], error) {
+	installed, err := packages.record(name)
 
 	if err != nil {
-		return nil, err
+		return Verified[Manifest]{}, err
 	}
 
-	return packages.storage.Artifact(installed)
-}
-
-func (packages *Packages[Manifest]) stage(module string) error {
-	artifact, err := packages.artifact(module)
+	artifact, err := packages.storage.Artifact(installed)
 
 	if err != nil {
-		return err
+		return Verified[Manifest]{}, err
 	}
 
-	staged, err := packages.loader.Stage(artifact)
+	verified, err := packages.reader.Inspect(artifact)
 
-	if err == nil && staged != module {
-		return values.Invalid
+	if err == nil && verified.Name != name {
+		return Verified[Manifest]{}, values.Invalid
 	}
 
-	return err
+	return verified, err
 }
 
-func (packages *Packages[Manifest]) unstage(module string) error {
-	err := packages.loader.Unstage(module)
+func (packages *Packages[Manifest]) unstage(name string) error {
+	err := packages.kernel.Unstage(name)
 
 	if errors.Is(err, values.Missing) {
 		return nil
 	}
 
 	return err
-}
-
-func (packages *Packages[Manifest]) release(installed Package) error {
-	if err := packages.storage.Disallow(installed.Module); err != nil {
-		return err
-	}
-
-	return packages.storage.Release(installed)
 }

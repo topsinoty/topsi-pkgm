@@ -3,6 +3,7 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
+	"github.com/topsinoty/topsi-lib/go/artifact"
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
@@ -11,50 +12,42 @@ import (
 )
 
 type (
-	modulesResult  = cm.Result[provided.ModuleIds, provided.ModuleIds, types.Error]
+	namesResult    = cm.Result[provided.Names, provided.Names, types.Error]
 	resumeResult   = cm.Result[provided.ResumeOutputShape, provided.ResumeOutput, types.Error]
 	manifestResult = cm.Result[provided.ManifestShape, types.Manifest, types.Error]
 )
 
-func ExportPackages(packages *core.Packages[types.Manifest]) {
-	provided.Exports.Install = wire.Serve1(func(artifact cm.List[uint8]) wire.Named[types.ModuleID] {
-		installed, err := packages.Install(artifact.Slice())
-
-		return wire.Identified[types.ModuleID](installed.Module, err)
+func ExportPackages(packages *core.Packages[artifact.Artifact]) {
+	provided.Exports.Install = wire.Serve1(func(address string) wire.Named[types.ID] {
+		return wire.Identified[types.ID](packages.Install(address))
 	})
 
-	provided.Exports.Allow = wire.Serve1(func(module types.ModuleID) wire.Unit {
-		return wire.Done(packages.Allow(string(module)))
+	provided.Exports.Allow = wire.Serve1(func(name types.ID) wire.Unit {
+		return wire.Done(packages.Allow(string(name)))
 	})
 
 	provided.Exports.Resume = wire.Serve1(func(after cm.Option[types.ID]) resumeResult {
 		return wire.Answer[resumeResult](resume(packages, after))
 	})
 
-	provided.Exports.ListInstalled = wire.Serve0(func() modulesResult {
-		modules, err := packages.ListInstalled()
+	provided.Exports.ListInstalled = wire.Serve0(func() namesResult {
+		names, err := packages.ListInstalled()
 
-		return wire.Answer[modulesResult](provided.ModuleIds(cm.ToList(wire.Each(modules, moduleID))), err)
+		return wire.Answer[namesResult](provided.Names(wire.Ids(names)), err)
 	})
 
-	provided.Exports.Describe = wire.Serve1(func(module types.ModuleID) manifestResult {
-		return wire.Answer[manifestResult](packages.Describe(string(module)))
+	provided.Exports.Describe = wire.Serve1(func(name types.ID) manifestResult {
+		read, err := packages.Describe(string(name))
+
+		return wire.Answer[manifestResult](wire.ToManifest(read.Manifest), err)
 	})
 
-	provided.Exports.Start = wire.Serve1(func(module types.ModuleID) wire.Named[types.InstanceID] {
-		return wire.Identified[types.InstanceID](packages.Start(string(module)))
-	})
-
-	provided.Exports.Remove = wire.Serve1(func(module types.ModuleID) wire.Unit {
-		return wire.Done(packages.Remove(string(module)))
+	provided.Exports.Remove = wire.Serve1(func(name types.ID) wire.Unit {
+		return wire.Done(packages.Remove(string(name)))
 	})
 }
 
-func moduleID(installed core.Package) types.ModuleID {
-	return types.ModuleID(installed.Module)
-}
-
-func resume(packages *core.Packages[types.Manifest], after cm.Option[types.ID]) (provided.ResumeOutput, error) {
+func resume(packages *core.Packages[artifact.Artifact], after cm.Option[types.ID]) (provided.ResumeOutput, error) {
 	name, refused, err := packages.Resume(string(after.Value()))
 
 	if name == "" || err != nil {

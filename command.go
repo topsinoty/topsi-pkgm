@@ -2,15 +2,13 @@ package main
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"go.bytecodealliance.org/cm"
 
+	"github.com/topsinoty/topsi-lib/go/artifact"
 	"github.com/topsinoty/topsi-lib/go/types"
-	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/adapters"
 	"github.com/topsinoty/topsi-pkgm/bindings/program"
 	"github.com/topsinoty/topsi-pkgm/core"
 )
@@ -21,12 +19,12 @@ pkgm list
 pkgm remove <name>`
 
 type command struct {
-	packages *core.Packages[types.Manifest]
+	packages *core.Packages[artifact.Artifact]
 }
 
 type runOutcome = cm.Result[program.RunOutputShape, program.RunOutput, types.Error]
 
-func (command command) run(arguments program.Arguments, _ program.ID) runOutcome {
+func (command command) run(arguments program.Arguments) runOutcome {
 	text, err := command.perform(arguments.Slice())
 
 	switch {
@@ -57,31 +55,31 @@ func (command command) perform(words []string) (string, error) {
 		return command.install(words[1])
 
 	case "allow":
-		return command.change(words[1], command.packages.Allow, "%s is ready. Type its name to use it.")
+		return fmt.Sprintf("%s is ready. Type its name to use it.", words[1]), command.packages.Allow(words[1])
 
 	case "remove":
-		return command.change(words[1], command.packages.Remove, "%s is removed.")
+		return fmt.Sprintf("%s is removed.", words[1]), command.packages.Remove(words[1])
 	}
 
 	return "", nil
 }
 
-func (command command) install(source string) (string, error) {
-	artifact, err := adapters.Fetch(source)
+func (command command) install(address string) (string, error) {
+	name, err := command.packages.Install(address)
 
 	if err != nil {
 		return "", err
 	}
 
-	installed, err := command.packages.Install(artifact)
+	read, err := command.packages.Describe(name)
 
 	if err != nil {
 		return "", err
 	}
 
-	lines := []string{fmt.Sprintf("%s %s is installed. It asks for:", installed.Name, installed.Manifest.Version)}
+	lines := []string{fmt.Sprintf("%s %s is installed. It asks for:", name, read.Manifest.Version)}
 
-	for _, need := range installed.Manifest.Needs.Slice() {
+	for _, need := range read.Manifest.Needs {
 		lines = append(lines, fmt.Sprintf("  %s %s", need.Target, need.Action))
 	}
 
@@ -89,38 +87,19 @@ func (command command) install(source string) (string, error) {
 		lines = append(lines, "  nothing")
 	}
 
-	return strings.Join(append(lines, "To approve that and use it: pkgm allow "+installed.Name), "\n"), nil
+	return strings.Join(append(lines, "To approve that and use it: pkgm allow "+name), "\n"), nil
 }
 
 func (command command) list() (string, error) {
-	installed, err := command.packages.ListInstalled()
+	names, err := command.packages.ListInstalled()
 
 	if err != nil {
 		return "", err
 	}
 
-	if len(installed) == 0 {
+	if len(names) == 0 {
 		return "Nothing is installed.", nil
 	}
 
-	names := wire.Each(installed, func(found core.Package) string { return found.Name })
-	slices.Sort(names)
-
 	return strings.Join(names, "\n"), nil
-}
-
-func (command command) change(name string, act func(module string) error, done string) (string, error) {
-	installed, err := command.packages.ListInstalled()
-
-	if err != nil {
-		return "", err
-	}
-
-	at := slices.IndexFunc(installed, func(found core.Package) bool { return found.Name == name })
-
-	if at < 0 {
-		return "", values.Missing
-	}
-
-	return fmt.Sprintf(done, name), act(installed[at].Module)
 }

@@ -6,17 +6,18 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:packages/packages@0.6.0".
+// Exports represents the caller-defined exports from "os:packages/packages@0.7.0".
 var Exports struct {
 	// Allow represents the caller-defined, exported function "allow".
 	//
-	// Remember that the visitor approves what an installed module needs, and make it
-	// ready to run. Refused with MISSING for a module that is not installed, INVALID
-	// when its retained bytes are damaged, and as Loader.Load is.
+	// Remember that the visitor approves what an installed module needs, and stage it
+	// with Kernel.Stage, granted exactly those needs, so Process.Spawn can start it.
+	// Refused with MISSING for a module that is not installed and INVALID when its kept
+	// bytes are damaged.
 	// Idempotent.
 	//
-	//	allow: func(module: module-id) -> result<_, error>
-	Allow func(module ModuleID) (result cm.Result[Error, struct{}, Error])
+	//	allow: func(module: id) -> result<_, error>
+	Allow func(module ID) (result cm.Result[Error, struct{}, Error])
 
 	// Describe represents the caller-defined, exported function "describe".
 	//
@@ -24,54 +25,47 @@ var Exports struct {
 	// and INVALID when its retained bytes are damaged.
 	// Read-only.
 	//
-	//	describe: func(module: module-id) -> result<manifest, error>
-	Describe func(module ModuleID) (result cm.Result[ManifestShape, Manifest, Error])
+	//	describe: func(module: id) -> result<manifest, error>
+	Describe func(module ID) (result cm.Result[ManifestShape, Manifest, Error])
 
 	// Install represents the caller-defined, exported function "install".
 	//
-	// Retain a verified complete artifact without execution. It takes the place of an
-	// installed module with the same manifest name, which must be allowed again. Refused
-	// with BUSY while the module it would replace runs, and as Loader.Inspect is.
+	// Read the artifact through Files when the address starts with a slash, and otherwise
+	// fetch it through Network with the address unchanged, which may be relative to the
+	// folder the system was served from. Keep it, and return its manifest name. An address
+	// installed before returns its name without fetching again. It takes the place of
+	// an installed module with the same name, which must be allowed again. Refused with
+	// INVALID for bytes that hold no manifest or whose manifest name holds a slash.
 	// Idempotent.
 	//
-	//	install: func(artifact: list<u8>) -> result<module-id, error>
-	Install func(artifact cm.List[uint8]) (result cm.Result[string, ModuleID, Error])
+	//	install: func(address: string) -> result<id, error>
+	Install func(address string) (result cm.Result[string, ID, Error])
 
 	// ListInstalled represents the caller-defined, exported function "list-installed".
 	//
 	// Return installed IDs in lexical order.
 	// Read-only.
 	//
-	//	list-installed: func() -> result<module-ids, error>
-	ListInstalled func() (result cm.Result[ModuleIds, ModuleIds, Error])
+	//	list-installed: func() -> result<names, error>
+	ListInstalled func() (result cm.Result[Names, Names, Error])
 
 	// Remove represents the caller-defined, exported function "remove".
 	//
-	// Release the inactive installation and unreferenced contents. Refused with MISSING
-	// for a module that is not installed and BUSY while an instance of it is active.
+	// Forget an installed module and Kernel.Unstage it. Processes of it already running
+	// keep running. Refused with MISSING for a module that is not installed.
 	//
-	//	remove: func(module: module-id) -> result<_, error>
-	Remove func(module ModuleID) (result cm.Result[Error, struct{}, Error])
+	//	remove: func(module: id) -> result<_, error>
+	Remove func(module ID) (result cm.Result[Error, struct{}, Error])
 
 	// Resume represents the caller-defined, exported function "resume".
 	//
-	// Make the first allowed module whose name follows the given one ready to run again
-	// in this epoch, and return its name, or nothing after the last. The reason says
-	// why it could not be made ready, and the outcome that this was interrupted. It approves
-	// nothing the visitor has not, so any linked caller may use it. Boot calls it until
-	// nothing is returned.
+	// Stage again, with Kernel.Stage, the first allowed module whose name follows the
+	// given one, and return its name, or nothing after the last. The reason says why
+	// it could not be made ready, and the outcome that this was interrupted. It approves
+	// nothing the visitor has not, so any linked caller may use it. The init calls it
+	// until nothing is returned.
 	// Idempotent.
 	//
 	//	resume: func(after: option<id>) -> result<resume-output, error>
 	Resume func(after cm.Option[ID]) (result cm.Result[ResumeOutputShape, ResumeOutput, Error])
-
-	// Start represents the caller-defined, exported function "start".
-	//
-	// Stage from retained bytes and request activation. Refused with MISSING for a module
-	// that is not installed, INVALID when its retained bytes are damaged, and as Loader.Load
-	// and Loader.Activate are.
-	// Idempotent.
-	//
-	//	start: func(module: module-id) -> result<instance-id, error>
-	Start func(module ModuleID) (result cm.Result[string, InstanceID, Error])
 }

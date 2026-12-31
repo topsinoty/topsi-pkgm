@@ -1,12 +1,12 @@
 package core
 
 type Package struct {
-	Name   string
-	Module string
+	Name    string
+	Address string
 }
 
 type Verified[Manifest any] struct {
-	Package
+	Name     string
 	Manifest Manifest
 }
 
@@ -15,17 +15,23 @@ type Storage interface {
 	Artifact(installed Package) ([]byte, error)
 	Retain(installed Package, artifact []byte) error
 	Release(installed Package) error
-	Allowed() (modules []string, err error)
-	Allow(module string) error
-	Disallow(module string) error
+	Allowed() (names []string, err error)
+	Allow(name string) error
+	Disallow(name string) error
 }
 
-type Loader[Manifest any] interface {
+type Source interface {
+	Read(path string) ([]byte, error)
+	Download(address string) ([]byte, error)
+}
+
+type Reader[Manifest any] interface {
 	Inspect(artifact []byte) (Verified[Manifest], error)
-	Stage(artifact []byte) (module string, err error)
-	Approve(module string) error
-	Unstage(module string) error
-	Activate(module string) (instance string, err error)
+}
+
+type Kernel[Manifest any] interface {
+	Stage(read Manifest) error
+	Unstage(name string) error
 }
 
 type Authority interface {

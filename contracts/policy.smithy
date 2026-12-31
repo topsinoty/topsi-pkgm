@@ -8,9 +8,9 @@ use os.types#Interrupted
 use os.types#Rejected
 use os.types#Rules
 
-/// Decides what a policy allows. It holds nothing and calls nothing, so a module can carry its provider inside itself.
+/// Decides what a policy allows, as a service of its own that other services call. It holds nothing and calls nothing, so every caller gets the same answer for the same question.
 service Policy {
-    version: "0.5.0"
+    version: "0.6.0"
     operations: [
         Check
     ]

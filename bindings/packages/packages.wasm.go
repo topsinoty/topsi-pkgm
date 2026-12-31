@@ -7,66 +7,57 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:packages@0.6.0".
+// This file contains wasmimport and wasmexport declarations for "os:packages@0.7.0".
 
-//go:wasmexport os:packages/packages@0.6.0#allow
-//export os:packages/packages@0.6.0#allow
+//go:wasmexport os:packages/packages@0.7.0#allow
+//export os:packages/packages@0.7.0#allow
 func wasmexport_Allow(module0 *uint8, module1 uint32) (result *cm.Result[Error, struct{}, Error]) {
-	module := cm.LiftString[types.ModuleID]((*uint8)(module0), (uint32)(module1))
+	module := cm.LiftString[types.ID]((*uint8)(module0), (uint32)(module1))
 	result_ := Exports.Allow(module)
 	result = &result_
 	return
 }
 
-//go:wasmexport os:packages/packages@0.6.0#describe
-//export os:packages/packages@0.6.0#describe
+//go:wasmexport os:packages/packages@0.7.0#describe
+//export os:packages/packages@0.7.0#describe
 func wasmexport_Describe(module0 *uint8, module1 uint32) (result *cm.Result[ManifestShape, Manifest, Error]) {
-	module := cm.LiftString[types.ModuleID]((*uint8)(module0), (uint32)(module1))
+	module := cm.LiftString[types.ID]((*uint8)(module0), (uint32)(module1))
 	result_ := Exports.Describe(module)
 	result = &result_
 	return
 }
 
-//go:wasmexport os:packages/packages@0.6.0#install
-//export os:packages/packages@0.6.0#install
-func wasmexport_Install(artifact0 *uint8, artifact1 uint32) (result *cm.Result[string, ModuleID, Error]) {
-	artifact := cm.LiftList[cm.List[uint8]]((*uint8)(artifact0), (uint32)(artifact1))
-	result_ := Exports.Install(artifact)
+//go:wasmexport os:packages/packages@0.7.0#install
+//export os:packages/packages@0.7.0#install
+func wasmexport_Install(address0 *uint8, address1 uint32) (result *cm.Result[string, ID, Error]) {
+	address := cm.LiftString[string]((*uint8)(address0), (uint32)(address1))
+	result_ := Exports.Install(address)
 	result = &result_
 	return
 }
 
-//go:wasmexport os:packages/packages@0.6.0#list-installed
-//export os:packages/packages@0.6.0#list-installed
-func wasmexport_ListInstalled() (result *cm.Result[ModuleIds, ModuleIds, Error]) {
+//go:wasmexport os:packages/packages@0.7.0#list-installed
+//export os:packages/packages@0.7.0#list-installed
+func wasmexport_ListInstalled() (result *cm.Result[Names, Names, Error]) {
 	result_ := Exports.ListInstalled()
 	result = &result_
 	return
 }
 
-//go:wasmexport os:packages/packages@0.6.0#remove
-//export os:packages/packages@0.6.0#remove
+//go:wasmexport os:packages/packages@0.7.0#remove
+//export os:packages/packages@0.7.0#remove
 func wasmexport_Remove(module0 *uint8, module1 uint32) (result *cm.Result[Error, struct{}, Error]) {
-	module := cm.LiftString[types.ModuleID]((*uint8)(module0), (uint32)(module1))
+	module := cm.LiftString[types.ID]((*uint8)(module0), (uint32)(module1))
 	result_ := Exports.Remove(module)
 	result = &result_
 	return
 }
 
-//go:wasmexport os:packages/packages@0.6.0#resume
-//export os:packages/packages@0.6.0#resume
+//go:wasmexport os:packages/packages@0.7.0#resume
+//export os:packages/packages@0.7.0#resume
 func wasmexport_Resume(after0 uint32, after1 *uint8, after2 uint32) (result *cm.Result[ResumeOutputShape, ResumeOutput, Error]) {
 	after := lift_OptionID((uint32)(after0), (*uint8)(after1), (uint32)(after2))
 	result_ := Exports.Resume(after)
-	result = &result_
-	return
-}
-
-//go:wasmexport os:packages/packages@0.6.0#start
-//export os:packages/packages@0.6.0#start
-func wasmexport_Start(module0 *uint8, module1 uint32) (result *cm.Result[string, InstanceID, Error]) {
-	module := cm.LiftString[types.ModuleID]((*uint8)(module0), (uint32)(module1))
-	result_ := Exports.Start(module)
 	result = &result_
 	return
 }

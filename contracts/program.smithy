@@ -3,13 +3,12 @@ $version: "2"
 namespace os.program
 
 use os.types#Arguments
-use os.types#Id
 use os.types#Interrupted
 use os.types#Rejected
 
-/// Optional typed command entry for utilities and applications.
+/// The entry of a module that runs, as main is: the kernel calls Run once when Process.Spawn starts a process of it.
 service Program {
-    version: "0.6.0"
+    version: "0.7.0"
     operations: [
         Run
     ]
@@ -19,12 +18,9 @@ service Program {
     ]
 }
 
-/// Run one command of the program with this manifest name and return its exit code with the text it has for whoever ran it, which may be empty. The code is 0 when it did what was asked, 2 when its arguments are wrong, and otherwise another code, 1 unless the program documents more. Refused with MISSING when no staged program has the name and CONFLICT when several do.
+/// Do what the arguments ask and return the exit code with the text for whoever spawned the process, which may be empty. The code is 0 when it did what was asked, 2 when its arguments are wrong, and otherwise another code, 1 unless the program documents more. Process.Wait returns both.
 operation Run {
     input := {
-        @required
-        program: Id
-
         @required
         arguments: Arguments
     }

@@ -1,24 +1,20 @@
 package adapters
 
 import (
-	"strings"
-
 	"github.com/topsinoty/topsi-lib/go/wire"
 	"github.com/topsinoty/topsi-pkgm/bindings/files"
 	"github.com/topsinoty/topsi-pkgm/bindings/network"
 )
 
-func Fetch(source string) ([]byte, error) {
-	if strings.Contains(source, "://") {
-		return download(source)
-	}
+type Source struct{}
 
-	data, err := wire.Take(files.Read(files.Path(source)))
+func (Source) Read(path string) ([]byte, error) {
+	data, err := wire.Take(files.Read(files.Path(path)))
 
 	return data.Slice(), err
 }
 
-func download(address string) ([]byte, error) {
+func (Source) Download(address string) ([]byte, error) {
 	download, err := wire.ID(network.Open(address))
 
 	if err != nil {

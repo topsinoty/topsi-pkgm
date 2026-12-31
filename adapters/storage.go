@@ -53,12 +53,12 @@ func (Storage) Allowed() ([]string, error) {
 	return list(allowedPrefix)
 }
 
-func (Storage) Allow(module string) error {
-	return wire.Ended(storage.Put(cm.List[uint8]{}, types.ID(allowedPrefix+module)))
+func (Storage) Allow(name string) error {
+	return wire.Ended(storage.Put(cm.List[uint8]{}, types.ID(allowedPrefix+name)))
 }
 
-func (Storage) Disallow(module string) error {
-	return wire.Ended(storage.Delete(types.ID(allowedPrefix + module)))
+func (Storage) Disallow(name string) error {
+	return wire.Ended(storage.Delete(types.ID(allowedPrefix + name)))
 }
 
 func list(prefix string) ([]string, error) {
@@ -68,11 +68,11 @@ func list(prefix string) ([]string, error) {
 }
 
 func keyOf(installed core.Package) types.ID {
-	return types.ID(packagePrefix + installed.Name + "/" + installed.Module)
+	return types.ID(packagePrefix + installed.Name + "/" + installed.Address)
 }
 
 func packageOf(key string) core.Package {
-	at := strings.LastIndex(key, "/")
+	name, address, _ := strings.Cut(key, "/")
 
-	return core.Package{Name: key[:at], Module: key[at+1:]}
+	return core.Package{Name: name, Address: address}
 }

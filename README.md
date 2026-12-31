@@ -1,10 +1,10 @@
 # topsi-pkgm
 
-One module of [topsinoty.com](https://github.com/topsinoty/portfolio), the package manager: it installs, keeps and starts packages.
+One module of [topsinoty.com](https://github.com/topsinoty/portfolio), the package manager: it installs and keeps packages, and stages the ones the visitor allows so the kernel can start them.
 
-It provides `os.catalog#Catalog`, `os.packages#Packages`, `os.program#Program` and calls `os.files#Files`, `os.loader#Loader`, `os.network#Network`, `os.process#Process`, `os.storage#Storage`, `os.policy#Policy`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
+It provides `os.packages#Packages`, `os.program#Program` and calls `os.files#Files`, `os.kernel#Kernel`, `os.network#Network`, `os.process#Process`, `os.storage#Storage`, `os.policy#Policy`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
 
-- `contracts/` holds the Smithy file of every contract it uses. It owns `catalog.smithy`, `packages.smithy`; the others are copies of the released versions, which never change.
+- `contracts/` holds the Smithy file of every contract it uses. It owns `packages.smithy`; the others are copies of the released versions, which never change.
 - `manifest.toml` says which of them it provides and calls, and what it needs.
 - `bindings/` is Go generated from `contracts/` by `scripts/contracts/bind.py` in the system's repository.
 

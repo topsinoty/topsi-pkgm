@@ -12,34 +12,33 @@ func Test_s03_v02_a_module_that_is_not_installed_is_missing(t *testing.T) {
 
 	_, err := packages.Describe("app")
 	test.Expect(t, err, "MISSING")
-	_, err = packages.Start("app")
-	test.Expect(t, err, "MISSING")
+	test.Expect(t, packages.Allow("app"), "MISSING")
 	test.Expect(t, packages.Remove("app"), "MISSING")
 }
 
-func Test_v02_every_refusal_of_storage_or_the_loader_reaches_the_caller(t *testing.T) {
+func Test_v02_every_refusal_of_storage_the_source_or_the_kernel_reaches_the_caller(t *testing.T) {
 	for _, asked := range []struct {
 		operation string
 		steps     []string
 	}{
-		{"Install", []string{"Inspect", "Installed", "Retain"}},
-		{"Allow", []string{"Installed", "Artifact", "Stage", "Allow", "Approve"}},
+		{"Install", []string{"Installed", "Download", "Inspect", "Retain"}},
+		{"Allow", []string{"Installed", "Artifact", "Inspect", "Stage", "Allow"}},
 		{"Resume", []string{"Installed", "Allowed"}},
 		{"ListInstalled", []string{"Installed"}},
 		{"Describe", []string{"Installed", "Artifact", "Inspect"}},
-		{"Start", []string{"Installed", "Artifact", "Stage", "Activate"}},
 		{"Remove", []string{"Installed", "Unstage", "Disallow", "Release"}},
 	} {
 		for _, step := range asked.steps {
 			packages, system := opened()
 			install(t, packages, "app bytes", "app")
+			system.staged["app"] = true
 			system.refused[step] = values.Exhausted
 
 			var err error
 
 			switch asked.operation {
 			case "Install":
-				_, err = packages.Install([]byte("other bytes"))
+				_, err = packages.Install("other bytes")
 
 			case "Allow":
 				err = packages.Allow("app")
@@ -52,9 +51,6 @@ func Test_v02_every_refusal_of_storage_or_the_loader_reaches_the_caller(t *testi
 
 			case "Describe":
 				_, err = packages.Describe("app")
-
-			case "Start":
-				_, err = packages.Start("app")
 
 			case "Remove":
 				err = packages.Remove("app")
@@ -74,7 +70,7 @@ func Test_s02_v02_after_an_uncertain_install_storage_decides_and_a_retry_complet
 		system.refused["Retain"] = values.Unknown
 		system.lands = lands
 
-		_, err := packages.Install([]byte("app bytes"))
+		_, err := packages.Install("app bytes")
 		test.Expect(t, err, "UNKNOWN")
 
 		if lands {

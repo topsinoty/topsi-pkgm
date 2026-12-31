@@ -7,14 +7,13 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:program@0.6.0".
+// This file contains wasmimport and wasmexport declarations for "os:program@0.7.0".
 
-//go:wasmexport os:program/program@0.6.0#run
-//export os:program/program@0.6.0#run
-func wasmexport_Run(arguments0 *string, arguments1 uint32, program0 *uint8, program1 uint32) (result *cm.Result[RunOutputShape, RunOutput, Error]) {
+//go:wasmexport os:program/program@0.7.0#run
+//export os:program/program@0.7.0#run
+func wasmexport_Run(arguments0 *string, arguments1 uint32) (result *cm.Result[RunOutputShape, RunOutput, Error]) {
 	arguments := cm.LiftList[types.Arguments]((*string)(arguments0), (uint32)(arguments1))
-	program := cm.LiftString[types.ID]((*uint8)(program0), (uint32)(program1))
-	result_ := Exports.Run(arguments, program)
+	result_ := Exports.Run(arguments)
 	result = &result_
 	return
 }
