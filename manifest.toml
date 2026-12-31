@@ -5,7 +5,7 @@ imports = [
   'os.kernel#Kernel@0.7.0',
   'os.network#Network@0.5.0',
   'os.policy#Policy@0.6.0',
-  'os.process#Process@0.6.0',
+  'os.process#Process@0.7.0',
   'os.storage#Storage@0.5.0'
 ]
 exports = ['os.packages#Packages@0.7.0', 'os.program#Program@0.7.0']
