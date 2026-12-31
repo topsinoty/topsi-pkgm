@@ -5,13 +5,12 @@ import (
 	"testing"
 
 	"github.com/topsinoty/topsi-lib/go/test"
-	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-pkgm/core"
 )
 
 func Test_s02_s03_each_operation_takes_its_steps_in_order(t *testing.T) {
 	packages, system := opened()
-	installs := []string{"Authorize Install", "Installed", "Download", "Inspect", "Retain"}
+	installs := []string{"Installed", "Download", "Inspect", "Retain"}
 
 	for _, asked := range []struct {
 		operation func()
@@ -21,37 +20,17 @@ func Test_s02_s03_each_operation_takes_its_steps_in_order(t *testing.T) {
 		{func() { _, _ = packages.Install("other bytes") }, installs},
 		{
 			func() { _, _ = packages.Install("newer bytes") },
-			[]string{"Authorize Install", "Installed", "Download", "Inspect", "Allowed", "Unstage", "Disallow", "Retain", "Release"},
+			[]string{"Installed", "Download", "Inspect", "Allowed", "Unstage", "Disallow", "Retain", "Release"},
 		},
-		{func() { _, _ = packages.Install("newer bytes") }, []string{"Authorize Install", "Installed"}},
-		{func() { _ = packages.Allow("app") }, []string{"Authorize Allow", "Installed", "Artifact", "Inspect", "Stage", "Allow"}},
-		{func() { _, _, _ = packages.Resume("") }, []string{"Installed", "Allowed", "Installed", "Artifact", "Inspect", "Stage"}},
-		{func() { _, _ = packages.ListInstalled() }, []string{"Authorize ListInstalled", "Installed"}},
-		{func() { _, _ = packages.Describe("app") }, []string{"Authorize Describe", "Installed", "Artifact", "Inspect"}},
-		{func() { _ = packages.Remove("other") }, []string{"Authorize Remove", "Installed", "Unstage", "Disallow", "Release"}},
+		{func() { _, _ = packages.Install("newer bytes") }, []string{"Installed"}},
+		{func() { _ = packages.Allow("app") }, []string{"Installed", "Artifact", "Inspect", "Stage", "Allow"}},
+		{func() { _, _ = packages.Resume() }, []string{"Allowed", "Installed", "Artifact", "Inspect", "Stage"}},
+		{func() { _, _ = packages.ListInstalled() }, []string{"Installed"}},
+		{func() { _, _ = packages.Describe("app") }, []string{"Installed", "Artifact", "Inspect"}},
+		{func() { _ = packages.Remove("other") }, []string{"Installed", "Unstage", "Disallow", "Release"}},
 	} {
 		if steps := system.stepsOf(asked.operation); !slices.Equal(steps, asked.steps) {
 			t.Errorf("got %v, want %v", steps, asked.steps)
-		}
-	}
-}
-
-func Test_s04_a_denied_operation_reaches_neither_storage_nor_the_kernel(t *testing.T) {
-	packages, system := opened()
-
-	for operation, call := range map[string]func() error{
-		"Install":       func() error { _, err := packages.Install("app bytes"); return err },
-		"Allow":         func() error { return packages.Allow("app") },
-		"ListInstalled": func() error { _, err := packages.ListInstalled(); return err },
-		"Describe":      func() error { _, err := packages.Describe("app"); return err },
-		"Remove":        func() error { return packages.Remove("app") },
-	} {
-		system.refused["Authorize "+operation] = values.Denied
-
-		steps := system.stepsOf(func() { test.Expect(t, call(), "DENIED") })
-
-		if len(steps) != 1 {
-			t.Error(operation, steps)
 		}
 	}
 }
@@ -107,7 +86,7 @@ func Test_s02_s03_a_removed_address_is_fetched_again_and_replaces_damaged_bytes(
 
 func Test_s02_each_operation_starts_from_what_another_process_stored(t *testing.T) {
 	packages, system := opened()
-	command := core.New(system, system, system, system, system)
+	command := core.New(system, system, system, system)
 
 	lists(t, packages)
 	install(t, command, "other bytes", "other")

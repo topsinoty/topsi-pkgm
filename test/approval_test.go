@@ -1,6 +1,7 @@
 package core_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/topsinoty/topsi-lib/go/test"
@@ -8,15 +9,20 @@ import (
 	"github.com/topsinoty/topsi-pkgm/core"
 )
 
-func resumes(t *testing.T, packages *core.Packages[string], after, name, refusal string) {
+func resumes(t *testing.T, packages *core.Packages[string], unready ...string) {
 	t.Helper()
 
-	found, refused, err := packages.Resume(after)
+	found, err := packages.Resume()
 	test.Expect(t, err, "ok")
-	test.Expect(t, refused, refusal)
 
-	if found != name {
-		t.Fatalf("got %s, want %s", found, name)
+	var named []string
+
+	for _, waiting := range found {
+		named = append(named, waiting.Name+" "+waiting.Reason.Error())
+	}
+
+	if !slices.Equal(named, unready) {
+		t.Fatalf("got %v, want %v", named, unready)
 	}
 }
 
@@ -24,7 +30,7 @@ func Test_s14_only_an_allowed_module_is_staged_after_a_reload(t *testing.T) {
 	packages, system := opened()
 	install(t, packages, "app bytes", "app")
 	install(t, packages, "other bytes", "other")
-	resumes(t, packages, "", "", "ok")
+	resumes(t, packages)
 
 	if len(system.staged) > 0 {
 		t.Fatal(system.staged)
@@ -32,15 +38,14 @@ func Test_s14_only_an_allowed_module_is_staged_after_a_reload(t *testing.T) {
 
 	test.Expect(t, packages.Allow("other"), "ok")
 	clear(system.staged)
-	resumes(t, packages, "", "other", "ok")
-	resumes(t, packages, "other", "", "ok")
+	resumes(t, packages)
 
 	if !system.staged["other"] || system.staged["app"] {
 		t.Fatal(system.staged)
 	}
 }
 
-func Test_s14_v02_a_damaged_module_is_named_with_its_reason_and_the_next_one_is_staged(t *testing.T) {
+func Test_s03_s14_v02_a_damaged_module_is_named_with_its_reason_and_the_others_are_staged(t *testing.T) {
 	packages, system := opened()
 	install(t, packages, "app bytes", "app")
 	install(t, packages, "other bytes", "other")
@@ -48,10 +53,9 @@ func Test_s14_v02_a_damaged_module_is_named_with_its_reason_and_the_next_one_is_
 	test.Expect(t, packages.Allow("other"), "ok")
 	clear(system.staged)
 	system.keep("app", "damaged")
-	resumes(t, packages, "", "app", "INVALID")
-	resumes(t, packages, "app", "other", "ok")
+	resumes(t, packages, "app INVALID")
 
-	if system.staged["app"] {
+	if system.staged["app"] || !system.staged["other"] {
 		t.Fatal(system.staged)
 	}
 }
@@ -62,7 +66,7 @@ func Test_s02_s14_a_newer_module_takes_the_place_of_the_older_and_must_be_allowe
 	test.Expect(t, packages.Allow("app"), "ok")
 	install(t, packages, "newer bytes", "app")
 	lists(t, packages, "app")
-	resumes(t, packages, "", "", "ok")
+	resumes(t, packages)
 
 	if len(system.allowed) > 0 || system.staged["app"] {
 		t.Fatal(system.allowed, system.staged)

@@ -9,11 +9,10 @@ import (
 )
 
 type Packages[Manifest any] struct {
-	storage   Storage
-	source    Source
-	reader    Reader[Manifest]
-	kernel    Kernel[Manifest]
-	authority Authority
+	storage Storage
+	source  Source
+	reader  Reader[Manifest]
+	kernel  Kernel[Manifest]
 }
 
 func New[Manifest any](
@@ -21,22 +20,16 @@ func New[Manifest any](
 	source Source,
 	reader Reader[Manifest],
 	kernel Kernel[Manifest],
-	authority Authority,
 ) *Packages[Manifest] {
 	return &Packages[Manifest]{
-		storage:   storage,
-		source:    source,
-		reader:    reader,
-		kernel:    kernel,
-		authority: authority,
+		storage: storage,
+		source:  source,
+		reader:  reader,
+		kernel:  kernel,
 	}
 }
 
 func (packages *Packages[Manifest]) Install(address string) (string, error) {
-	if err := packages.authority.Authorize("Install"); err != nil {
-		return "", err
-	}
-
 	installed, err := packages.storage.Installed()
 
 	if err != nil {
@@ -87,32 +80,18 @@ func (packages *Packages[Manifest]) Install(address string) (string, error) {
 }
 
 func (packages *Packages[Manifest]) ListInstalled() ([]string, error) {
-	if err := packages.authority.Authorize("ListInstalled"); err != nil {
-		return nil, err
-	}
-
 	installed, err := packages.storage.Installed()
 
 	return slices.Sorted(slices.Values(eachName(installed))), err
 }
 
 func (packages *Packages[Manifest]) Describe(name string) (Manifest, error) {
-	if err := packages.authority.Authorize("Describe"); err != nil {
-		var none Manifest
-
-		return none, err
-	}
-
 	verified, err := packages.load(name)
 
 	return verified.Manifest, err
 }
 
 func (packages *Packages[Manifest]) Remove(name string) error {
-	if err := packages.authority.Authorize("Remove"); err != nil {
-		return err
-	}
-
 	installed, err := packages.record(name)
 
 	if err != nil {

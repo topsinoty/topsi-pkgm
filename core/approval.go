@@ -8,37 +8,30 @@ import (
 )
 
 func (packages *Packages[Manifest]) Allow(name string) error {
-	if err := packages.authority.Authorize("Allow"); err != nil {
-		return err
-	}
-
 	return packages.approve(name)
 }
 
-func (packages *Packages[Manifest]) Resume(after string) (name string, refused, err error) {
-	installed, err := packages.storage.Installed()
+type Unready struct {
+	Name   string
+	Reason error
+}
 
-	if err != nil {
-		return "", nil, err
-	}
-
+func (packages *Packages[Manifest]) Resume() ([]Unready, error) {
 	allowed, err := packages.storage.Allowed()
 
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
 
-	waiting := slices.DeleteFunc(eachName(installed), func(found string) bool {
-		return found <= after || !slices.Contains(allowed, found)
-	})
+	var unready []Unready
 
-	if len(waiting) == 0 {
-		return "", nil, nil
+	for _, name := range slices.Sorted(slices.Values(allowed)) {
+		if err := packages.stage(name); err != nil {
+			unready = append(unready, Unready{Name: name, Reason: err})
+		}
 	}
 
-	next := slices.Min(waiting)
-
-	return next, packages.stage(next), nil
+	return unready, nil
 }
 
 func (packages *Packages[Manifest]) withdraw(name string, replaced []Package) (allowed bool, err error) {

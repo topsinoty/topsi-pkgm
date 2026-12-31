@@ -33,7 +33,3 @@ type Kernel[Manifest any] interface {
 	Stage(read Manifest) error
 	Unstage(name string) error
 }
-
-type Authority interface {
-	Authorize(operation string) error
-}

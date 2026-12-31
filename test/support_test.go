@@ -27,10 +27,6 @@ func (system *system) take(step string) error {
 	return system.refused[step]
 }
 
-func (system *system) Authorize(operation string) error {
-	return system.take("Authorize " + operation)
-}
-
 func (system *system) Installed() ([]core.Package, error) {
 	return slices.Collect(maps.Keys(system.installed)), system.take("Installed")
 }
@@ -165,7 +161,7 @@ func opened() (*core.Packages[string], *system) {
 		refused: map[string]error{},
 	}
 
-	return core.New(system, system, system, system, system), system
+	return core.New(system, system, system, system), system
 }
 
 func install(t *testing.T, packages *core.Packages[string], address, want string) {

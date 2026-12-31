@@ -23,7 +23,7 @@ func Test_v02_every_refusal_of_storage_the_source_or_the_kernel_reaches_the_call
 	}{
 		{"Install", []string{"Installed", "Download", "Inspect", "Retain"}},
 		{"Allow", []string{"Installed", "Artifact", "Inspect", "Stage", "Allow"}},
-		{"Resume", []string{"Installed", "Allowed"}},
+		{"Resume", []string{"Allowed"}},
 		{"ListInstalled", []string{"Installed"}},
 		{"Describe", []string{"Installed", "Artifact", "Inspect"}},
 		{"Remove", []string{"Installed", "Unstage", "Disallow", "Release"}},
@@ -44,7 +44,7 @@ func Test_v02_every_refusal_of_storage_the_source_or_the_kernel_reaches_the_call
 				err = packages.Allow("app")
 
 			case "Resume":
-				_, _, err = packages.Resume("")
+				_, err = packages.Resume()
 
 			case "ListInstalled":
 				_, err = packages.ListInstalled()
