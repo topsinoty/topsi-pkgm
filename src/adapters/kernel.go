@@ -7,8 +7,8 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/bindings/kernel"
-	"github.com/topsinoty/topsi-pkgm/core"
+	"github.com/topsinoty/topsi-pkgm/src/bindings/kernel"
+	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 
 type Reader struct{}

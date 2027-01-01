@@ -4,9 +4,9 @@ package main
 import (
 	"github.com/topsinoty/topsi-lib/go/artifact"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/adapters"
-	"github.com/topsinoty/topsi-pkgm/bindings/program"
-	"github.com/topsinoty/topsi-pkgm/core"
+	"github.com/topsinoty/topsi-pkgm/src/adapters"
+	"github.com/topsinoty/topsi-pkgm/src/bindings/program"
+	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 
 func init() {

@@ -8,8 +8,8 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/bindings/storage"
-	"github.com/topsinoty/topsi-pkgm/core"
+	"github.com/topsinoty/topsi-pkgm/src/bindings/storage"
+	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 
 const (

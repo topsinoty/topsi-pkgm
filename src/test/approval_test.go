@@ -6,7 +6,7 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/test"
 	"github.com/topsinoty/topsi-lib/go/values"
-	"github.com/topsinoty/topsi-pkgm/core"
+	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 
 func resumes(t *testing.T, packages *core.Packages[string], unready ...string) {

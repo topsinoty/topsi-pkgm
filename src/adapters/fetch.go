@@ -2,8 +2,8 @@ package adapters
 
 import (
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/bindings/files"
-	"github.com/topsinoty/topsi-pkgm/bindings/network"
+	"github.com/topsinoty/topsi-pkgm/src/bindings/files"
+	"github.com/topsinoty/topsi-pkgm/src/bindings/network"
 )
 
 type Source struct{}

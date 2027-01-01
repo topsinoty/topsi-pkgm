@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/topsinoty/topsi-lib/go/test"
-	"github.com/topsinoty/topsi-pkgm/core"
+	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 
 func Test_s02_s03_each_operation_takes_its_steps_in_order(t *testing.T) {

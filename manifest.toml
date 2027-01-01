@@ -1,12 +1,18 @@
 name = "pkgm"
 version = "0.5.0"
-dependencies = ["fs/files", "kernel/kernel", "host/network", "host/storage"]
-exports = ["host/program"]
+dependencies = ["fs/files@0.5.0", "kernel/kernel@0.7.0", "host/network@0.5.0", "host/storage@0.5.0"]
+exports = ["host/program@0.7.0"]
+system = "host"
 
 [limits]
 memory-bytes = 134217728
 threads = 4
 outstanding-calls = 4
+
+[remotes]
+fs = "https://topsinoty.github.io/topsi-fs"
+host = "https://topsinoty.com/assets/system"
+kernel = "https://topsinoty.github.io/topsi-kernel"
 
 [[needs]]
 target = "os.files#Files"
