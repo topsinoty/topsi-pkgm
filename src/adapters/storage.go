@@ -8,7 +8,7 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/src/bindings/storage"
+	"github.com/topsinoty/topsi-pkgm/modules/bindings/storage"
 	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 

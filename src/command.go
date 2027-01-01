@@ -10,7 +10,7 @@ import (
 	"github.com/topsinoty/topsi-lib/go/artifact"
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-pkgm/src/bindings/program"
+	"github.com/topsinoty/topsi-pkgm/modules/bindings/program"
 	"github.com/topsinoty/topsi-pkgm/src/core"
 )
 
