@@ -3,7 +3,7 @@ module github.com/topsinoty/topsi-pkgm
 go 1.27.5
 
 require (
-	github.com/topsinoty/topsi-lib/go v0.1.0
+	github.com/topsinoty/topsi-lib/go v0.2.0
 	go.bytecodealliance.org/cm v0.3.0
 )
 
@@ -18,3 +18,5 @@ require (
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
 )
+
+tool github.com/topsinoty/topsi-lib/go/cmd/bind

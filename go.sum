@@ -18,8 +18,8 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/stretchr/testify v1.8.4 h1:CcVxjf3Q8PM0mHUKJCdn+eZZtm5yQwehR5yeSVQQcUk=
 github.com/stretchr/testify v1.8.4/go.mod h1:sz/lmYIOXD/1dqDmKjjqLyZ2RngseejIcXlSw2iwfAo=
-github.com/topsinoty/topsi-lib/go v0.1.0 h1:2kw2VHRKfGZI7Qhsc6H2lWnpj1fEjiHRDzh7R1F78kU=
-github.com/topsinoty/topsi-lib/go v0.1.0/go.mod h1:gCx9L/+bAxZ3FYNdNFzNPho2dAPaMt4nQkxczUQhCuA=
+github.com/topsinoty/topsi-lib/go v0.2.0 h1:F4siF+RuMcWueRofDqHcVMBpY2uZMNi0EWcVl2VChBA=
+github.com/topsinoty/topsi-lib/go v0.2.0/go.mod h1:gCx9L/+bAxZ3FYNdNFzNPho2dAPaMt4nQkxczUQhCuA=
 go.bytecodealliance.org/cm v0.3.0 h1:VhV+4vjZPUGCozCg9+up+FNL3YU6XR+XKghk7kQ0vFc=
 go.bytecodealliance.org/cm v0.3.0/go.mod h1:JD5vtVNZv7sBoQQkvBvAAVKJPhR/bqBH7yYXTItMfZI=
 golang.org/x/crypto v0.58.0 h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54=
