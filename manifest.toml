@@ -3,16 +3,13 @@ version = "0.5.0"
 dependencies = ["fs/files", "kernel/kernel", "host/network", "host/storage"]
 exports = ["host/program"]
 
+[limits]
+memory-bytes = 134217728
+threads = 4
+outstanding-calls = 4
+
 [[needs]]
 target = "os.files#Files"
-action = "Read"
-
-[[needs]]
-target = "os.network#Network"
-action = "Open"
-
-[[needs]]
-target = "os.network#Network"
 action = "Read"
 
 [[needs]]
@@ -22,6 +19,14 @@ action = "Stage"
 [[needs]]
 target = "os.kernel#Kernel"
 action = "Unstage"
+
+[[needs]]
+target = "os.network#Network"
+action = "Open"
+
+[[needs]]
+target = "os.network#Network"
+action = "Read"
 
 [[needs]]
 target = "os.storage#Storage"
@@ -38,7 +43,3 @@ action = "List"
 [[needs]]
 target = "os.storage#Storage"
 action = "Delete"
-[limits]
-memory-bytes = 134217728
-threads = 4
-outstanding-calls = 4
